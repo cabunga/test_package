@@ -16,12 +16,23 @@ jobs:
 
       - name: Install Helm
         uses: azure/setup-helm@v4
-
+      - name: List files for debug
+        run: ls -R
       - name: Login to GHCR
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io -u ${{ github.actor }} --password-stdin
-
       - name: Package and Push
+        run: |
+          # 1. Encuentra donde está el Chart.yaml y entra a esa carpeta
+          CHART_PATH=$(find . -name "Chart.yaml" -exec dirname {} \;)
+          
+          # 2. Empaqueta usando esa ruta
+          helm package $CHART_PATH
+          
+          # 3. Sube el archivo .tgz generado
+          helm push *.tgz oci://ghcr.io/${{ github.repository_owner }}
+      - name: Package and Push
+        if: false
         run: |
           helm package ./mi-chart
           helm push *.tgz oci://ghcr.io/${{ github.repository_owner }}
